@@ -15,6 +15,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+//- Your integration tests already use this same database and user.
+//root@localhost,task_mgmt_lock_test_db
+//our integration tests use the mysql-test profile, with no DB_URL override.
+//So the integration tests are configured to use task_mgmt_lock_test_db, not task_mgmt_api_db.
+
+//Swagger and integration tests use different database configurations
+//This is the important distinction:
+//Activity	                                                    Expected database
+//Creating users/tasks through Swagger -->	                    task_mgmt_api_db
+//Running the application normally --->	                        task_mgmt_api_db
+//Running JUnit integration tests with mysql-test profile--->   task_mgmt_lock_test_db
 
 @SpringBootTest
 @AutoConfigureMockMvc

@@ -26,6 +26,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("mysql-test")
+//which database configuration your integration tests actually use.
+//TaskApiIntegrationTest uses the MySQL test database specifically task_mgmt_lock_test_db
+//So our integration tests are not using H2 through this configuration.
 //@Transactional
 public class TaskApiIntegrationTest {
     @Autowired
