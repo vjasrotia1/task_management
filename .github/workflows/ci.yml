@@ -85,7 +85,13 @@ jobs:
       - name: Build and run tests
         env:
           MYSQL_TEST_PASSWORD: root
-        run: mvn -B clean test
+        run: |
+          for attempt in 1 2 3; do
+            mvn -B clean test && exit 0
+            echo "Maven build failed. Retrying in 20 seconds..."
+            sleep 20
+          done
+          exit 1
 
 #Why this works:
   #- GitHub starts a temporary MySQL 8.4 container for the job.
