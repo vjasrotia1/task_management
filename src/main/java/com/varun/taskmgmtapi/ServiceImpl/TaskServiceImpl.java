@@ -35,8 +35,8 @@ import java.util.Set;
 public class TaskServiceImpl implements TaskService {
     private static final Logger logger =
             LoggerFactory.getLogger(TaskServiceImpl.class);
-    private TaskRepo  taskRepo;
-    private UserRepo userRepo;
+    private final TaskRepo  taskRepo;
+    private final UserRepo userRepo;
     private final TaskCacheService taskCacheService;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -105,6 +105,7 @@ public class TaskServiceImpl implements TaskService {
     We'll create a separate class rather than putting @Cacheable in TaskServiceImpl.because Spring's caching uses proxies. Calling a cacheable method from another method in the same class can bypass the caching mechanism.
      */
     @Override
+    @Transactional(readOnly = true)
     public TaskResponse getTasksById(Long taskId, Long currentUserId, boolean isAdmin) {
 
         if (!isAdmin) {
@@ -249,7 +250,7 @@ after this, let's implement the next important part: Cache invalidation.
         task.setTitle(updateTaskRequest.getTaskName());
         task.setDescription(updateTaskRequest.getDescription());
         task.setDueDate(updateTaskRequest.getDueDate());
-        task.setStatus(updateTaskRequest.getStatus());
+        //task.setStatus(updateTaskRequest.getStatus());
 
         taskRepo.save(task);
         logger.info("Task updated successfully. Task ID: {}", taskId);
@@ -619,3 +620,9 @@ If any properties differ, the entity is marked "dirty," and Hibernate automatica
 }
 //@Transactional method.
 //Hibernate supports dirty checking, which automatically detects changes to managed entities and persists them when the transaction commits.
+
+//I'll check:
+//1. Which methods use @Transactional.
+//2. Whether database updates are handled atomically.
+//3. Whether exceptions trigger the correct rollback behaviour.
+//4. Whether any transaction boundaries are missing.

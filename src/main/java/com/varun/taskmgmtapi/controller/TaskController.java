@@ -42,8 +42,8 @@ policy for my project:
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
-
-    private TaskService taskService;
+//Since TaskService is constructor-injected and should not be reassigned, final is appropriate.
+    private final TaskService taskService;
     public TaskController(TaskService taskService) {
         this.taskService = taskService;
     }

@@ -15,6 +15,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+
+import javax.crypto.SecretKey;
+import java.util.Date;
+
+//The separate integration-test database: task_mgmt_lock_test_db.
+//Local MySQL on port 3306.
+//Password supplied through MYSQL_TEST_PASSWORD.
+//IPv4 address 127.0.0.1 to avoid possible IPv6 localhost resolution issues.
+
+
 //- Your integration tests already use this same database and user.
 //root@localhost,task_mgmt_lock_test_db
 //our integration tests use the mysql-test profile, with no DB_URL override.
@@ -34,6 +49,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 public class AuthFlowIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
+    @Value("${jwt.secret}")
+    private String jwtSecret;
 
     @Test
     void registerUser_shouldReturn201() throws Exception {
@@ -391,6 +408,47 @@ public class AuthFlowIntegrationTest {
                         .header("Authorization", "Bearer " + token)
         ).andExpect(status().isOk());
     }
+
+
+    @Test
+    void accessProtectedEndpoint_withMalformedJwt_shouldReturn401() throws Exception {
+
+        mockMvc.perform(
+                        get("/api/tasks/my")
+                                .header("Authorization", "Bearer invalid.jwt.token")
+                )
+                .andExpect(status().isUnauthorized());
+    }
+
+
+    @Test
+    void accessProtectedEndpoint_withExpiredJwt_shouldReturn401() throws Exception {
+
+        // STEP 1: Recreate the application's JWT signing key
+        SecretKey secretKey = Keys.hmacShaKeyFor(
+                Decoders.BASE64.decode(jwtSecret)
+        );
+
+        // STEP 2: Create an already-expired JWT
+        Date issuedAt = new Date(System.currentTimeMillis() - 120_000);
+        Date expiration = new Date(System.currentTimeMillis() - 60_000);
+
+        String expiredToken = Jwts.builder()
+                .subject("1")
+                .issuedAt(issuedAt)
+                .expiration(expiration)
+                .signWith(secretKey, Jwts.SIG.HS256)
+                .compact();
+
+        // STEP 3: Access protected endpoint with expired JWT
+        mockMvc.perform(
+                        get("/api/tasks/my")
+                                .header("Authorization", "Bearer " + expiredToken)
+                )
+                .andExpect(status().isUnauthorized());
+    }
+
+
 
 }
 //we're testing the API's actual database-backed behaviour, not mocking the repository or service.

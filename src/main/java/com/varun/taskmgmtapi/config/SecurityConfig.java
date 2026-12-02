@@ -29,9 +29,21 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+//import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.http.HttpMethod;
+//add below imports and Then we'll update the 401 and 403 handlers.
+import com.varun.taskmgmtapi.dto.exceptionDto.ErrorResponseDto;
+import tools.jackson.databind.json.JsonMapper;
+import java.time.LocalDateTime;
+
+//403 handling in two places
+//You now have 403 handling in both SecurityConfig and GlobalExceptionHandler.
+//That's intentional:
+//- SecurityConfig handles access-denied failures in the Spring Security filter chain.
+//- GlobalExceptionHandler handles AccessDeniedException reaching Spring MVC, including method-security failures.
+//They cover different execution paths, so keep both.
+
 
 @Configuration
 //@config--> marks a Java class as a source of bean definitions(contains methods marked with @Bean where method name acts as bean ID and returned obj is managed by spring) for the Spring IoC container
@@ -55,8 +67,11 @@ import org.springframework.http.HttpMethod;
 
 public class SecurityConfig {
     private final JwtAuthFilter jwtAuthFilter;
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
+    private final JsonMapper jsonMapper;
+
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter, JsonMapper jsonMapper) {
         this.jwtAuthFilter = jwtAuthFilter;
+        this.jsonMapper = jsonMapper;
     }
     @Bean
     public FilterRegistrationBean<JwtAuthFilter> jwtFilterRegistration(
@@ -141,11 +156,41 @@ public class SecurityConfig {
                                 SessionCreationPolicy.STATELESS
                         )
                 )
+//                .exceptionHandling(exception -> exception
+//                        .authenticationEntryPoint(
+//                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
+//                        )
+//                )
                 .exceptionHandling(exception -> exception
-                        .authenticationEntryPoint(
-                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
-                        )
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            ErrorResponseDto error = new ErrorResponseDto(
+                                    LocalDateTime.now(),
+                                    HttpStatus.UNAUTHORIZED.value(),
+                                    "Unauthorized",
+                                    "Authentication is required to access this resource",
+                                    null
+                            );
+
+                            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                            response.setContentType("application/json");
+                            jsonMapper.writeValue(response.getOutputStream(), error);
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            ErrorResponseDto error = new ErrorResponseDto(
+                                    LocalDateTime.now(),
+                                    HttpStatus.FORBIDDEN.value(),
+                                    "Forbidden",
+                                    "You do not have permission to access this resource",
+                                    null
+                            );
+
+                            response.setStatus(HttpStatus.FORBIDDEN.value());
+                            response.setContentType("application/json");
+                            jsonMapper.writeValue(response.getOutputStream(), error);
+                        })
                 )
+                //outdated lines 182-185-->This correctly returns HTTP (401 Unauthorized) when authentication is required but missing or unsuccessful.
+                //However, HttpStatusEntryPoint only sets the HTTP status. It does not return your ErrorResponseDto JSON structure.
                 //It establishes the correct HTTP response behavior for your JWT API.
                 //It does not change authorization rules: an authenticated USER who tries to access an ADMIN-only endpoint should still receive 403.
 
@@ -155,6 +200,10 @@ public class SecurityConfig {
                 it dispatches the request to the specific security filters
                 (like CSRF protection, authentication, and authorization filters) tied to that chain
                  */
+                //Currently:
+                //- Unauthenticated requests receive 401, but without your ErrorResponseDto JSON structure.
+                //- Authenticated users without sufficient permissions receive 403, but also without your custom error response structure.
+                //We can make both responses consistent with the ErrorResponseDto you've already created.
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**",
                                 "/swagger-ui.html",

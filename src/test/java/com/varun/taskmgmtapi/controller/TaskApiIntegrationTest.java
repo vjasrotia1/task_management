@@ -746,10 +746,10 @@ public class TaskApiIntegrationTest {
                         .content("""
                             {
                                 "taskName": "Hacked Task",
-                                "taskDescription": "Modified by User B",
-                                 "status": "IN_PROGRESS"
+                                "description": "Modified by User B"
+                              \s
                             }
-                    """)
+                   \s""")
         ).andExpect(status().isForbidden());
 
         // Step 7: Verify the original task remains unchanged
@@ -856,15 +856,15 @@ public class TaskApiIntegrationTest {
                                 .content("""
                             {
                                 "taskName": "Updated by Admin",
-                                "description": "Admin changed this task",
-                                "status": "IN_PROGRESS"
+                                "description": "Admin changed this task"
+                               \s
                             }
-                    """)
+                   \s""")
                 )
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Updated by Admin"))
                 .andExpect(jsonPath("$.description").value("Admin changed this task"))
-                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+                .andExpect(jsonPath("$.status").value("TODO"));
     }
 
     @Test
@@ -926,15 +926,15 @@ public class TaskApiIntegrationTest {
                                 .content("""
                             {
                                 "taskName": "My Updated Task",
-                                "description": "Updated by task owner",
-                                "status": "IN_PROGRESS"
+                                "description": "Updated by task owner"
+                               
                             }
                     """)
                 )
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("My Updated Task"))
                 .andExpect(jsonPath("$.description").value("Updated by task owner"))
-                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+                .andExpect(jsonPath("$.status").value("TODO"));
     }
 
     @Test
@@ -1845,7 +1845,7 @@ public class TaskApiIntegrationTest {
                             {
                                 "taskName": "Updated Task",
                                 "description": "Trying to update a missing task",
-                                "status": "IN_PROGRESS",
+                            
                                 "dueDate": null
                             }
                             """))
@@ -2262,208 +2262,9 @@ public class TaskApiIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
-    @Test
-    void updateTask_withMissingStatus_shouldReturn400() throws Exception {
 
-        // STEP 1: Register USER
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                            {
-                                "name": "User 31",
-                                "email": "user31@test.com",
-                                "password": "password123"
-                            }
-                            """))
-                .andExpect(status().isCreated());
 
-        // STEP 2: Login USER
-        MvcResult loginResult = mockMvc.perform(
-                        post("/api/auth/login")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                    {
-                                        "email": "user31@test.com",
-                                        "password": "password123"
-                                    }
-                                    """))
-                .andExpect(status().isOk())
-                .andReturn();
 
-        String token = JsonPath.read(
-                loginResult.getResponse().getContentAsString(),
-                "$.token"
-        );
-
-        // STEP 3: Create a task
-        MvcResult taskResult = mockMvc.perform(
-                        post("/api/tasks")
-                                .header("Authorization", "Bearer " + token)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                    {
-                                        "taskName": "User 31 Task",
-                                        "taskDescription": "Original task"
-                                    }
-                                    """))
-                .andExpect(status().isCreated())
-                .andReturn();
-
-        Integer taskIdValue = JsonPath.read(
-                taskResult.getResponse().getContentAsString(),
-                "$.id"
-        );
-
-        Long taskId = taskIdValue.longValue();
-
-        // STEP 4: Update task without status
-        mockMvc.perform(patch("/api/tasks/" + taskId)
-                        .header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                            {
-                                "taskName": "Updated User 31 Task",
-                                "description": "Updated description"
-                            }
-                            """))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void updateTask_withNullStatus_shouldReturn400() throws Exception {
-
-        // STEP 1: Register USER
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                            {
-                                "name": "User 32",
-                                "email": "user32@test.com",
-                                "password": "password123"
-                            }
-                            """))
-                .andExpect(status().isCreated());
-
-        // STEP 2: Login USER
-        MvcResult loginResult = mockMvc.perform(
-                        post("/api/auth/login")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                    {
-                                        "email": "user32@test.com",
-                                        "password": "password123"
-                                    }
-                                    """))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        String token = JsonPath.read(
-                loginResult.getResponse().getContentAsString(),
-                "$.token"
-        );
-
-        // STEP 3: Create a task
-        MvcResult taskResult = mockMvc.perform(
-                        post("/api/tasks")
-                                .header("Authorization", "Bearer " + token)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                    {
-                                        "taskName": "User 32 Task",
-                                        "taskDescription": "Original task"
-                                    }
-                                    """))
-                .andExpect(status().isCreated())
-                .andReturn();
-
-        Integer taskIdValue = JsonPath.read(
-                taskResult.getResponse().getContentAsString(),
-                "$.id"
-        );
-
-        Long taskId = taskIdValue.longValue();
-
-        // STEP 4: Update task with explicit null status
-        mockMvc.perform(patch("/api/tasks/" + taskId)
-                        .header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                            {
-                                "taskName": "Updated User 32 Task",
-                                "description": "Updated description",
-                                "status": null
-                            }
-                            """))
-                .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void updateTask_withInvalidStatusValue_shouldReturn400() throws Exception {
-
-        // STEP 1: Register USER
-        mockMvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                            {
-                                "name": "User 33",
-                                "email": "user33@test.com",
-                                "password": "password123"
-                            }
-                            """))
-                .andExpect(status().isCreated());
-
-        // STEP 2: Login USER
-        MvcResult loginResult = mockMvc.perform(
-                        post("/api/auth/login")
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                    {
-                                        "email": "user33@test.com",
-                                        "password": "password123"
-                                    }
-                                    """))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        String token = JsonPath.read(
-                loginResult.getResponse().getContentAsString(),
-                "$.token"
-        );
-
-        // STEP 3: Create a task
-        MvcResult taskResult = mockMvc.perform(
-                        post("/api/tasks")
-                                .header("Authorization", "Bearer " + token)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                    {
-                                        "taskName": "User 33 Task",
-                                        "taskDescription": "Original task"
-                                    }
-                                    """))
-                .andExpect(status().isCreated())
-                .andReturn();
-
-        Integer taskIdValue = JsonPath.read(
-                taskResult.getResponse().getContentAsString(),
-                "$.id"
-        );
-
-        Long taskId = taskIdValue.longValue();
-
-        // STEP 4: Update task with invalid status
-        mockMvc.perform(patch("/api/tasks/" + taskId)
-                        .header("Authorization", "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                            {
-                                "taskName": "Updated User 33 Task",
-                                "description": "Updated description",
-                                "status": "INVALID"
-                            }
-                            """))
-                .andExpect(status().isBadRequest());
-    }
 
     @Test
     void changeTaskStatus_withInvalidStatusValue_shouldReturn400() throws Exception {
@@ -2530,5 +2331,82 @@ public class TaskApiIntegrationTest {
                             """))
                 .andExpect(status().isBadRequest());
     }
+
+
+    @Test
+    void changeTaskStatus_withInvalidTransition_shouldReturn400() throws Exception {
+
+        // STEP 1: Register USER
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                            "name": "User 35",
+                            "email": "user35@test.com",
+                            "password": "password123"
+                        }
+                        """))
+                .andExpect(status().isCreated());
+
+        // STEP 2: Login USER
+        MvcResult loginResult = mockMvc.perform(
+                        post("/api/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                {
+                                    "email": "user35@test.com",
+                                    "password": "password123"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String token = JsonPath.read(
+                loginResult.getResponse().getContentAsString(),
+                "$.token"
+        );
+
+        // STEP 3: Create a task (initial status is TODO)
+        MvcResult taskResult = mockMvc.perform(
+                        post("/api/tasks")
+                                .header("Authorization", "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                {
+                                    "taskName": "User 35 Task",
+                                    "taskDescription": "Testing invalid transition"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        Long taskId = Long.valueOf(
+                JsonPath.read(
+                        taskResult.getResponse().getContentAsString(),
+                        "$.id"
+                ).toString()
+        );
+
+        // STEP 4: Attempt invalid transition TODO -> DONE
+        mockMvc.perform(
+                        patch("/api/tasks/" + taskId + "/status")
+                                .header("Authorization", "Bearer " + token)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                {
+                                    "status": "DONE"
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        // STEP 5: Verify status remains TODO
+        mockMvc.perform(
+                        get("/api/tasks/" + taskId)
+                                .header("Authorization", "Bearer " + token)
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("TODO"));
+    }
+
 
 }

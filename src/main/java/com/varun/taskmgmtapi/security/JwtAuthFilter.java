@@ -135,7 +135,9 @@ public  JwtAuthFilter(JwtService jwtService, UserRepo userRepo) {
             //dont authenticate the request
             /*
             Suppose the token fails because its signature is invalid. Your logs can now show the exception type and the stack trace, helping you locate the failure.
-Note that this catch block also catches database and programming errors, not just JWT errors.
+This catch block handles expected JWT validation failures
+and invalid user ID formats.
+Database exceptions are allowed to propagate.
 For a production application, you should distinguish expected invalid-token exceptions from unexpected application failures rather than labeling every exception as a JWT failure.
              */
             //SecurityContextHolder.clearContext();

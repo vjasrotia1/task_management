@@ -1,6 +1,6 @@
 package com.varun.taskmgmtapi.dto.TaskDto;
 
-import com.varun.taskmgmtapi.models.TaskStatus;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -15,8 +15,6 @@ public class UpdateTaskRequest {
     @NotBlank(message = "taskName is required")
     private String taskName;
     private String description;
-    @NotNull(message = "status is required")
-    private TaskStatus status;
     private LocalDate dueDate;
 }
 /*

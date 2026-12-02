@@ -471,11 +471,11 @@ public class TaskServiceImplTest {
         Task task=new Task();
         task.setId(4L);
         task.setAssignedUser(assignedUser);
-
+        task.setStatus(TaskStatus.TODO);
         UpdateTaskRequest updateTaskRequest = new UpdateTaskRequest();
         updateTaskRequest.setTaskName("learn spring boot");
         updateTaskRequest.setDescription("practice JWT authentication and spring security");
-        updateTaskRequest.setStatus(TaskStatus.IN_PROGRESS);
+        //updateTaskRequest.setStatus(TaskStatus.IN_PROGRESS);
         updateTaskRequest.setDueDate(LocalDate.of(2026,11,30));
 
         when(taskRepo.findById(4L)).thenReturn(Optional.of(task));
@@ -489,7 +489,7 @@ public class TaskServiceImplTest {
         assertEquals("practice JWT authentication and spring security", result.getDescription());
         assertEquals(30L,result.getAssignedUserId());
         assertEquals(LocalDate.of(2026,11,30),result.getDueDate());
-        assertEquals(TaskStatus.IN_PROGRESS,result.getStatus());
+        assertEquals(TaskStatus.TODO,result.getStatus());
 
         verify(taskRepo).findById(4L);
         verify(taskRepo).save(any(Task.class));
@@ -505,13 +505,14 @@ public class TaskServiceImplTest {
         Task task=new Task();
         task.setId(5L);
         task.setAssignedUser(assignedUser);
+        task.setStatus(TaskStatus.TODO);
 
         when(taskRepo.findById(5L)).thenReturn(Optional.of(task));
 
         UpdateTaskRequest updateTaskRequest = new UpdateTaskRequest();
         updateTaskRequest.setTaskName("learn spring boot");
         updateTaskRequest.setDescription("practice JWT authentication and spring security");
-        updateTaskRequest.setStatus(TaskStatus.DONE);
+        //updateTaskRequest.setStatus(TaskStatus.DONE);
         //updateTaskRequest.setDueDate(LocalDate.of(2026,11,30));
         TaskResponse result=taskServiceImpl.UpdateTask(5L,updateTaskRequest,10L,true);
 
@@ -519,7 +520,7 @@ public class TaskServiceImplTest {
         assertEquals(5L,result.getId());
         assertEquals("learn spring boot", result.getTitle());
         assertEquals("practice JWT authentication and spring security", result.getDescription());
-        assertEquals(TaskStatus.DONE,result.getStatus());
+        assertEquals(TaskStatus.TODO,result.getStatus());
 
         verify(taskRepo).findById(5L);
     }
@@ -537,7 +538,7 @@ public class TaskServiceImplTest {
         UpdateTaskRequest updateTaskRequest = new UpdateTaskRequest();
         updateTaskRequest.setTaskName("learn spring boot");
         updateTaskRequest.setDescription("practice JWT authentication and spring security");
-        updateTaskRequest.setStatus(TaskStatus.IN_PROGRESS);
+        //updateTaskRequest.setStatus(TaskStatus.IN_PROGRESS);
         updateTaskRequest.setDueDate(LocalDate.of(2026,11,30));
 
         when(taskRepo.findById(5L)).thenReturn(Optional.of(task));
@@ -560,8 +561,8 @@ This confirms that your service rejects the request before saving anything.
         UpdateTaskRequest updateTaskRequest = new UpdateTaskRequest();
         updateTaskRequest.setTaskName("learn spring boot");
         updateTaskRequest.setDescription("practice JWT authentication and spring security");
-        updateTaskRequest.setStatus(TaskStatus.IN_PROGRESS);
-        updateTaskRequest.setDueDate(LocalDate.of(2026,11,30));
+        //updateTaskRequest.setStatus(TaskStatus.IN_PROGRESS);
+        //updateTaskRequest.setDueDate(LocalDate.of(2026,11,30));
 
         assertThrows(ResourceNotFoundException.class,
                 ()->taskServiceImpl.UpdateTask(5L,updateTaskRequest,10L,false));
