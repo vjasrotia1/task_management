@@ -21,7 +21,6 @@ CREATE TABLE tasks (
                        title VARCHAR(255) NOT NULL,
                        updated_at DATETIME(6) NOT NULL,
                        assigned_user_id BIGINT DEFAULT NULL,
-                       version BIGINT NOT NULL,
                        PRIMARY KEY (id),
                        KEY idx_task_status (status),
                        KEY idx_task_created_at (created_at),
