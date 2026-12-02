@@ -41,6 +41,7 @@
 #- MySQL → existing Docker container, accessed from Kubernetes.
 #- Redis → existing Docker container, accessed from Kubernetes., Later, we can migrate MySQL and Redis into Kubernetes if needed.
 #Now we'll build a Docker image that Kubernetes can use to create your Spring Boot application Pod.
+
 name: Task Management API CI
 
 on:
@@ -56,6 +57,20 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: task_mgmt_lock_test_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
@@ -68,7 +83,17 @@ jobs:
           cache: maven
 
       - name: Build and run tests
+        env:
+          MYSQL_TEST_PASSWORD: root
         run: mvn -B clean test
+
+#Why this works:
+  #- GitHub starts a temporary MySQL 8.4 container for the job.
+  #- It creates task_mgmt_lock_test_db.
+  #- The runner connects through port 3306.
+  #- MYSQL_TEST_PASSWORD is supplied to your test configuration.
+  #- The database health check waits for MySQL to become ready.
+  #The root password here is a temporary CI-only password, not your local or AWS database password.
 
 #Understand the workflow
 #Configuration	Purpose
