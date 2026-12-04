@@ -36,6 +36,11 @@ import org.springframework.http.HttpMethod;
 import com.varun.taskmgmtapi.dto.exceptionDto.ErrorResponseDto;
 import tools.jackson.databind.json.JsonMapper;
 import java.time.LocalDateTime;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.security.config.Customizer;
+import java.util.List;
 
 //403 handling in two places
 //You now have 403 handling in both SecurityConfig and GlobalExceptionHandler.
@@ -73,6 +78,34 @@ public class SecurityConfig {
         this.jwtAuthFilter = jwtAuthFilter;
         this.jsonMapper = jsonMapper;
     }
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        configuration.setAllowedOrigins(
+                List.of("http://localhost:5173","http://localhost:4173"
+                )
+
+        );
+
+        configuration.setAllowedMethods(
+                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+        );
+
+        configuration.setAllowedHeaders(
+                List.of("Authorization", "Content-Type")
+        );
+
+        configuration.setAllowCredentials(false);
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
+    }
+
     @Bean
     public FilterRegistrationBean<JwtAuthFilter> jwtFilterRegistration(
             JwtAuthFilter jwtAuthFilter) {
@@ -123,7 +156,8 @@ public class SecurityConfig {
         // React on port 3000 and Spring Boot on port 8080).
 
         //Here, We'll secure task APIs after we build the JWT filter.
-        http.csrf(csrf -> csrf.disable())
+        http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .csrf(csrf -> csrf.disable())
                 /*
                 Existing configuration disables CSRF and uses stateless sessions, which is a common setup for a REST API that authenticates exclusively through bearer tokens. If your frontend sends credentials through cookies instead, the CSRF decision needs to be revisited.
                  */
@@ -205,6 +239,7 @@ public class SecurityConfig {
                 //- Authenticated users without sufficient permissions receive 403, but also without your custom error response structure.
                 //We can make both responses consistent with the ErrorResponseDto you've already created.
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**").permitAll()

@@ -291,7 +291,7 @@ public class TaskController {
     @PreAuthorize("hasRole('ADMIN')")
     public Page<TaskResponse> getAllTheTasksPagewise(
             @RequestParam(defaultValue = "0") int pageNumber,
-            @RequestParam(defaultValue = "2") int pageSize,
+            @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(defaultValue= "createdAt") String sortByColumn,
             @RequestParam(defaultValue= "desc") String directionCriteria
     )
@@ -317,7 +317,7 @@ public class TaskController {
     public Page<TaskResponse> getAllTheTasksforUserPagewise(
             @PathVariable("userId") Long userId,
             @RequestParam(defaultValue = "0") int pageNumber,
-            @RequestParam(defaultValue = "2") int pageSize,
+            @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "desc") String sortingDirection
     )
@@ -346,7 +346,7 @@ public class TaskController {
     @GetMapping("/my")
     public Page<TaskResponse> getMyTasks(
             @RequestParam(defaultValue = "0") int pageNumber,
-            @RequestParam(defaultValue = "2") int pageSize,
+            @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "desc") String sortingDirection
     )
