@@ -83,9 +83,11 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:5173","http://localhost:4173"
+                List.of(
+                        "http://localhost:5173",
+                        "http://localhost:4173",
+                        "https://task-mgmt-frontend.pages.dev"
                 )
-
         );
 
         configuration.setAllowedMethods(
