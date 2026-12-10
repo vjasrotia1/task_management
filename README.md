@@ -219,7 +219,8 @@ The application has been deployed using AWS services:
 - **Amazon ECR** – Stores Docker images.
 - **Amazon RDS for MySQL** – Managed relational database.
 - **AWS Secrets Manager** – Stores sensitive application configuration.
-
+  
+Redis caching is disabled in the current AWS deployment configuration.
 The RDS database is kept private and accessed by the application through the configured AWS network and security groups.
 
 ## Future Improvements
