@@ -20,6 +20,7 @@ A secure, RESTful Task Management API built using **Java 17 and Spring Boot**. T
 - API documentation using Swagger UI.
 - Health monitoring using Spring Boot Actuator.
 - Automated testing and CI using GitHub Actions.
+- Protection against demoting the last ADMIN user.
 
 ## Technology Stack
 
