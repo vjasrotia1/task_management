@@ -230,7 +230,15 @@ The RDS database is kept private and accessed by the application through the con
 - Production-grade monitoring and logging.
 - Additional API integration and performance tests.
 - Further infrastructure automation.
+## Frontend Application
 
+The React frontend for this project is available here:
+
+https://github.com/vjasrotia1/task-mgmt-frontend
+
+Live application:
+
+https://task-mgmt-frontend.pages.dev/
 ## Author
 
 Developed as a backend engineering project to demonstrate Java, Spring Boot, REST API development, application security, database management, automated testing, and cloud deployment.
