@@ -14,7 +14,7 @@ A secure, RESTful Task Management API built using **Java 17 and Spring Boot**. T
 - Admin access to all tasks with pagination and sorting.
 - Task ownership validation.
 - Optimistic locking to prevent conflicting concurrent updates.
-- Redis-based caching support.
+- Redis-based caching support for local development.
 - Database versioning using Flyway.
 - Centralized exception handling and consistent error responses.
 - API documentation using Swagger UI.
